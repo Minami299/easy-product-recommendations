@@ -1,0 +1,36 @@
+{% assign rating_product = block.settings.product | default: product %}
+{% assign rating_value = rating_product.metafields.demo.avg_rating.value %}
+
+{% if rating_value != blank %}
+{% assign avg_rating = rating_value | round | at_least: 0 | at_most: 5 %}
+<span style="color:{{ block.settings.colour }}">
+  {{ 'ratings.stars.label' | t }}:
+
+{%- for i in (1..avg_rating) -%}
+  ★
+{%- endfor -%}
+{%- assign blank_stars = 5 | minus: avg_rating -%}
+{%- for i in (1..blank_stars) -%}
+  ☆
+{%- endfor -%}
+</span>
+{% if avg_rating >= 4 %}
+  <br>
+  <img src="{{ "thumbs-up.png" | asset_img_url: '15x' }}" height="15" width="15" loading="lazy">
+  {{ 'ratings.home.recommendationText' | t }}
+{% endif %}
+{% elsif request.design_mode %}
+  <p style="color: red;">{{ 'ratings.stars.empty' | t }}</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Star Rating",
+  "target": "content",
+  "settings": [
+    { "type": "product", "id": "product", "label": "product", "autofill": true },
+    { "type": "color", "id": "colour", "label": "Star Colour", "default": "#ff0000" }
+  ]
+}
+{% endschema %}
+

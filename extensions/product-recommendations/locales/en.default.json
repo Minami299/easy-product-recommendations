@@ -1,0 +1,11 @@
+{
+  "ratings": {
+    "stars": {
+      "label": "Ratings",
+      "empty": "No rating data for this product yet."
+    },
+    "home": {
+      "recommendationText": "Recommended Product!"
+    }
+  }
+}

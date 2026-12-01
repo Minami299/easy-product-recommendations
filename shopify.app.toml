@@ -3,7 +3,7 @@
 client_id = "0a5a808b6cacc58870bcf1e9900ead51"
 application_url = "https://example.com"
 embedded = true
-name = "Easy Product Recommendations"
+name = "Easy Recommendation app"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
@@ -32,6 +32,63 @@ required = true
 [metaobjects.app.example.fields.description]
 name = "Description"
 type = "multi_line_text_field"
+
+[metaobjects.app.recommendation]
+name = "Recommendation override"
+description = "Ordered replacement recommendations for a source product and placement."
+access.admin = "merchant_read"
+access.storefront = "none"
+
+[metaobjects.app.recommendation.fields.source_product]
+name = "Source product"
+type = "product_reference"
+required = true
+
+[metaobjects.app.recommendation.fields.placement]
+name = "Placement"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.recommendation.fields.recommended_products]
+name = "Recommended products"
+type = "list.product_reference"
+required = true
+
+[metaobjects.app.recommendation_analytics]
+name = "Recommendation analytics"
+description = "Monthly recommendation metrics per shop, placement, and recommended product."
+access.admin = "merchant_read"
+access.storefront = "none"
+
+[metaobjects.app.recommendation_analytics.fields.month]
+name = "Shop-local month (YYYY-MM)"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.recommendation_analytics.fields.placement]
+name = "Placement"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.recommendation_analytics.fields.product_gid]
+name = "Recommended product ID"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.recommendation_analytics.fields.impressions]
+name = "Impressions"
+type = "number_integer"
+required = true
+
+[metaobjects.app.recommendation_analytics.fields.clicks]
+name = "Clicks"
+type = "number_integer"
+required = true
+
+[metaobjects.app.recommendation_analytics.fields.add_to_carts]
+name = "Successful adds to cart"
+type = "number_integer"
+required = true
 
 [webhooks]
 api_version = "2027-01"
