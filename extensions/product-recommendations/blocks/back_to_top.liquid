@@ -1,0 +1,83 @@
+{% assign button_label = block.settings.label | strip | default: 'Về đầu trang' %}
+
+<a
+  href="#"
+  data-back-to-top
+  aria-label="{{ button_label | escape }}"
+  style="
+    position: fixed;
+    bottom: 20px;
+    {{ block.settings.position }}: 20px;
+    z-index: 10000;
+    font-size: {{ block.settings.font_size }}px;
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #222;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  "
+>
+  <span aria-hidden="true">↑</span>
+  {% if block.settings.display == 'icon_text' %}
+    {{ button_label | escape }}
+  {% endif %}
+</a>
+
+{% comment %}
+  target "body" tạo App Embed. Mỗi id trong settings được đọc qua block.settings.
+{% endcomment %}
+{% schema %}
+{
+  "name": "Về đầu trang",
+  "target": "body",
+  "javascript": "back-to-top.js",
+  "settings": [
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Kích cỡ chữ và biểu tượng",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+
+    {
+      "type": "select",
+      "id": "display",
+      "label": "Nội dung hiển thị",
+      "options": [
+        { "value": "icon", "label": "Chỉ mũi tên" },
+        { "value": "icon_text", "label": "Mũi tên và chữ" }
+      ],
+      "default": "icon_text"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Nhãn nút",
+      "default": "Về đầu trang"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Vị trí",
+      "options": [
+        { "value": "left", "label": "Góc dưới bên trái" },
+        { "value": "right", "label": "Góc dưới bên phải" }
+      ],
+      "default": "right"
+    }
+  ]
+}
+{% endschema %}

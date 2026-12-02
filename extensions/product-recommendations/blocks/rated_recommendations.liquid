@@ -1,0 +1,68 @@
+{% if request.page_type == 'product' and product.type != blank %}
+  {% assign candidates = collections.all.products | where: 'type', product.type %}
+  {% assign shown_ids = '|' %}
+
+  {% capture cards %}
+    {% comment %}
+      shortcut: Duyệt tối đa 50 sản phẩm từ bộ sưu tập All. Với danh mục
+      lớn hơn, lọc theo loại và phân trang qua API trước khi xếp hạng.
+    {% endcomment %}
+    {% for slot in (1..4) %}
+      {% assign best = nil %}
+      {% assign best_rating = -2 %}
+      {% for candidate in candidates %}
+        {% assign candidate_key = candidate.id | prepend: '|' | append: '|' %}
+        {% if candidate.id == product.id or shown_ids contains candidate_key %}
+          {% continue %}
+        {% endif %}
+
+        {% assign rating = candidate.metafields.demo.avg_rating.value | default: -1 %}
+        {% if rating > best_rating %}
+          {% assign best = candidate %}
+          {% assign best_rating = rating %}
+        {% endif %}
+      {% endfor %}
+
+      {% if best == nil %}
+        {% break %}
+      {% endif %}
+
+      {% assign shown_ids = shown_ids | append: best.id | append: '|' %}
+      <li>
+        <a href="{{ best.url | escape }}">
+          {% if best.featured_image %}
+            {{ best.featured_image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '180, 360' }}
+          {% endif %}
+          <span>{{ best.title | escape }}</span>
+        </a>
+        <div>{{ best.price | money }}</div>
+        {% if best_rating >= 0 %}
+          <div>★ {{ best_rating }} / 5</div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  {% endcapture %}
+
+  {% assign cards = cards | strip %}
+  {% if cards != blank %}
+    <section>
+      <h2>Sản phẩm gợi ý</h2>
+      <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 16px; list-style: none; padding: 0;">
+        {{ cards }}
+      </ul>
+    </section>
+  {% elsif request.design_mode %}
+    <p>Chưa có sản phẩm khác cùng loại.</p>
+  {% endif %}
+{% elsif request.design_mode %}
+  <p>Chọn trang sản phẩm và điền Loại sản phẩm để xem gợi ý.</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Sản phẩm gợi ý",
+  "target": "content",
+  "enabled_on": { "templates": ["product"] },
+  "settings": []
+}
+{% endschema %}

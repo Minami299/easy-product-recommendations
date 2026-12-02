@@ -1,11 +1,15 @@
 {% assign rating_product = block.settings.product | default: product %}
 {% assign rating_value = rating_product.metafields.demo.avg_rating.value %}
 
+{% if rating_value != blank or request.design_mode %}
+<div {{ block.shopify_attributes }}>
 {% if rating_value != blank %}
 {% assign avg_rating = rating_value | round | at_least: 0 | at_most: 5 %}
 <span style="color:{{ block.settings.colour }}">
   {{ 'ratings.stars.label' | t }}:
 
+{% comment %}Thanh trượt star_size chỉ thay đổi kích cỡ các biểu tượng sao.{% endcomment %}
+<span style="font-size: {{ block.settings.star_size | default: 16 }}px;">
 {%- for i in (1..avg_rating) -%}
   ★
 {%- endfor -%}
@@ -14,13 +18,12 @@
   ☆
 {%- endfor -%}
 </span>
-{% if avg_rating >= 4 %}
-  <br>
-  <img src="{{ "thumbs-up.png" | asset_img_url: '15x' }}" height="15" width="15" loading="lazy">
-  {{ 'ratings.home.recommendationText' | t }}
-{% endif %}
-{% elsif request.design_mode %}
+</span>
+
+{% else %}
   <p style="color: red;">{{ 'ratings.stars.empty' | t }}</p>
+{% endif %}
+</div>
 {% endif %}
 
 {% schema %}
@@ -29,7 +32,17 @@
   "target": "content",
   "settings": [
     { "type": "product", "id": "product", "label": "product", "autofill": true },
-    { "type": "color", "id": "colour", "label": "Star Colour", "default": "#ff0000" }
+    { "type": "color", "id": "colour", "label": "Star Colour", "default": "#ff0000" },
+    {
+      "type": "range",
+      "id": "star_size",
+      "label": "Kích cỡ sao",
+      "min": 12,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    }
   ]
 }
 {% endschema %}
