@@ -1,12 +1,22 @@
+import { env } from "node:process";
 import { useFetcher, useLoaderData } from "react-router";
+import { loadAdvertisingVideo } from "../advertising-video.server";
+import { authenticate } from "../shopify.server";
+import { getThemeEditorLinks } from "../theme-editor-links.server";
 
-export {
-  loadAdvertisingVideo as loader,
-  saveAdvertisingVideo as action,
-} from "../advertising-video.server";
+export { saveAdvertisingVideo as action } from "../advertising-video.server";
+
+export async function loader({ request }) {
+  const { admin, session } = await authenticate.admin(request);
+  const video = await loadAdvertisingVideo(admin);
+  return {
+    ...video,
+    themeEditorLinks: getThemeEditorLinks(session.shop, env.SHOPIFY_API_KEY),
+  };
+}
 
 export default function Recommendations() {
-  const { videoUrl, error } = useLoaderData();
+  const { videoUrl, error, themeEditorLinks } = useLoaderData();
   const fetcher = useFetcher();
   const saving = fetcher.state !== "idle";
 
@@ -41,6 +51,25 @@ export default function Recommendations() {
             </s-stack>
           </fetcher.Form>
         )}
+      </s-section>
+      <s-section heading="Thiết lập trên cửa hàng">
+        <s-paragraph>
+          Chọn tiện ích để xem trước trong trình chỉnh sửa theme, sau đó bấm Lưu
+          để áp dụng.
+        </s-paragraph>
+        {themeEditorLinks.map(({ heading, links }) => (
+          <s-section key={heading} heading={heading}>
+            <s-unordered-list>
+              {links.map(({ label, href }) => (
+                <s-list-item key={label}>
+                  <s-link href={href} target="_blank">
+                    {label}
+                  </s-link>
+                </s-list-item>
+              ))}
+            </s-unordered-list>
+          </s-section>
+        ))}
       </s-section>
     </s-page>
   );

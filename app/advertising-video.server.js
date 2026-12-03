@@ -67,8 +67,7 @@ async function getInstallation(admin) {
   return installation;
 }
 
-export async function loadAdvertisingVideo({ request }) {
-  const { admin } = await authenticate.admin(request);
+export async function loadAdvertisingVideo(admin) {
   try {
     const installation = await getInstallation(admin);
     return { videoUrl: installation.metafield?.jsonValue?.url ?? "" };
