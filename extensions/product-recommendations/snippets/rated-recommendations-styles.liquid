@@ -4,19 +4,29 @@
 {% style %}
 .epr-rated-list {
   box-sizing: border-box;
-  max-inline-size: 420px;
+  max-inline-size: var(--epr-rated-width, 420px);
   margin-block: 20px;
   padding: 12px;
-  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-  border-radius: 16px;
-  background: color-mix(in srgb, currentColor 3%, transparent);
+  border: 1px solid var(--epr-rated-border, color-mix(in srgb, currentColor 15%, transparent));
+  border-radius: var(--epr-rated-radius, 16px);
+  background: var(--epr-rated-background, color-mix(in srgb, currentColor 3%, transparent));
+  color: var(--epr-rated-text, inherit);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
+.epr-rated-list--center {
+  margin-inline: auto;
+}
+
+.epr-rated-list--end {
+  margin-inline-start: auto;
+}
+
 .epr-rated-list h2 {
   margin: 0 8px 8px;
-  font-size: 1.25em;
+  color: var(--epr-rated-heading-color, inherit);
+  font-size: var(--epr-rated-heading, 1.25em);
   font-weight: 650;
 }
 
@@ -40,7 +50,7 @@ section.epr-rated-list a.epr-rated-list__link {
   align-items: center;
   gap: 12px;
   min-block-size: 44px;
-  padding: 8px;
+  padding: var(--epr-rated-padding, 8px);
   border-radius: 10px;
   color: inherit;
   font-size: inherit;
@@ -49,7 +59,7 @@ section.epr-rated-list a.epr-rated-list__link {
 
 .epr-rated-list__link:hover,
 .epr-rated-list__link:focus-visible {
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  background: var(--epr-rated-hover, color-mix(in srgb, currentColor 8%, transparent));
 }
 
 .epr-rated-list__link:focus-visible {
@@ -71,14 +81,18 @@ section.epr-rated-list a.epr-rated-list__link {
   transform: rotate(-45deg);
 }
 
+.epr-rated-list--no-arrow .epr-rated-list__link::after {
+  content: none;
+}
+
 .epr-rated-list__link > span {
   min-inline-size: 0;
 }
 
 section.epr-rated-list a.epr-rated-list__link img {
-  flex: 0 0 44px;
-  inline-size: 44px;
-  block-size: 44px;
+  flex: 0 0 var(--epr-rated-image, 44px);
+  inline-size: var(--epr-rated-image, 44px);
+  block-size: var(--epr-rated-image, 44px);
   border-radius: 8px;
   background: color-mix(in srgb, currentColor 6%, transparent);
   object-fit: cover;

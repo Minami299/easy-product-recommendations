@@ -1,38 +1,109 @@
-{% assign products = collections.all.products %}
-{% if products != blank %}
-  <details class="epr-product-popup">
-    <summary class="epr-product-popup__toggle">
-      <span class="epr-product-popup__bubble" aria-hidden="true">💬</span>
-      <span class="epr-product-popup__collapse" aria-hidden="true">×</span>
-      Gợi ý sản phẩm
-    </summary>
-
-    <section class="epr-product-popup__panel" aria-labelledby="epr-popup-title-{{ block.id }}">
-      <h2 id="epr-popup-title-{{ block.id }}">Sản phẩm gợi ý</h2>
-      <ul class="epr-product-popup__products" role="list">
-        {% for item in products limit: 6 %}
-          <li>
-            <a href="{{ item.url | escape }}">
-              {% if item.featured_image %}
-                {{ item.featured_image | image_url: width: 112 | image_tag: loading: 'lazy', widths: '56, 112', sizes: '56px', alt: '' }}
-              {% endif %}
-              <span class="epr-product-popup__item">
-                <strong>{{ item.title | escape }}</strong>
-                <span>{{ item.price | money }}</span>
-              </span>
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  </details>
+{% assign products = block.settings.selected_products %}
+{% if products == blank or products.size == 0 %}
+  {% assign products = block.settings.collection.products %}
 {% endif %}
+{% if products == blank or products.size == 0 %}
+  {% assign products = collections.all.products %}
+{% endif %}
+
+{% assign product_count = block.settings.product_count | default: 6 %}
+{% assign image_size = block.settings.image_size | default: 56 %}
+{% assign image_width = image_size | times: 2 %}
+{% assign image_sizes = image_size | append: 'px' %}
+{% render 'product-popup-styles' %}
+<details
+  class="epr-product-popup{% if block.settings.position == 'left' %} epr-product-popup--left{% endif %}"
+  style="
+    --epr-popup-offset: {{ block.settings.bottom_offset | default: 76 }}px;
+    --epr-popup-width: {{ block.settings.panel_width | default: 360 }}px;
+    --epr-popup-height: {{ block.settings.panel_height | default: 420 }}px;
+    --epr-popup-font: {{ block.settings.font_size | default: 14 }}px;
+    --epr-popup-heading: {{ block.settings.heading_size | default: 16 }}px;
+    --epr-popup-image: {{ image_sizes }};
+    --epr-popup-radius: {{ block.settings.corner_radius | default: 16 }}px;
+    {% if block.settings.accent_color != blank %}--epr-popup-accent: {{ block.settings.accent_color }};{% endif %}
+    {% if block.settings.accent_text_color != blank %}--epr-popup-accent-text: {{ block.settings.accent_text_color }};{% endif %}
+    {% if block.settings.background_color != blank %}--epr-popup-background: {{ block.settings.background_color }};{% endif %}
+    {% if block.settings.text_color != blank %}--epr-popup-text: {{ block.settings.text_color }};{% endif %}
+    {% if block.settings.border_color != blank %}--epr-popup-border: {{ block.settings.border_color }};{% endif %}
+    {% if block.settings.hover_color != blank %}--epr-popup-hover: {{ block.settings.hover_color }};{% endif %}
+  "
+>
+  <summary class="epr-product-popup__toggle">
+    <span class="epr-product-popup__bubble" aria-hidden="true">💬</span>
+    <span class="epr-product-popup__collapse" aria-hidden="true">×</span>
+    {{ block.settings.toggle_label | default: 'Gợi ý sản phẩm' | escape }}
+  </summary>
+
+  <section class="epr-product-popup__panel" aria-labelledby="epr-popup-title-{{ block.id }}">
+    <h2 id="epr-popup-title-{{ block.id }}">{{ block.settings.heading | default: 'Sản phẩm gợi ý' | escape }}</h2>
+    <ul class="epr-product-popup__products" role="list">
+      {% for item in products limit: product_count %}
+        <li>
+          <a href="{{ item.url | escape }}">
+            {% if block.settings.show_image != false and item.featured_image != blank %}
+              {{ item.featured_image | image_url: width: image_width | image_tag: loading: 'lazy', sizes: image_sizes, alt: '' }}
+            {% endif %}
+            <span class="epr-product-popup__item">
+              <strong>{{ item.title | escape }}</strong>
+              {% if block.settings.show_price != false %}
+                <span>{{ item.price | money }}</span>
+              {% endif %}
+              {% if block.settings.show_rating %}
+                {% assign rating = item.metafields.demo.avg_rating.value %}
+                {% if rating != blank %}
+                  <span>★ {{ rating }} / 5</span>
+                {% endif %}
+              {% endif %}
+            </span>
+          </a>
+        </li>
+      {% else %}
+        <li class="epr-product-popup__empty">Chưa có sản phẩm để gợi ý.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</details>
 
 {% schema %}
 {
-  "name": "Popup 5 sản phẩm",
+  "name": "Popup sản phẩm",
   "target": "body",
-  "stylesheet": "product-popup.css",
-  "settings": []
+  "settings": [
+    { "type": "header", "content": "Nội dung và sản phẩm" },
+    { "type": "text", "id": "heading", "label": "Tiêu đề", "default": "Sản phẩm gợi ý" },
+    { "type": "text", "id": "toggle_label", "label": "Nhãn nút mở", "default": "Gợi ý sản phẩm" },
+    { "type": "product_list", "id": "selected_products", "label": "Chọn sản phẩm", "limit": 20, "info": "Ưu tiên sản phẩm chọn tay. Nếu không có sản phẩm khả dụng, popup dùng bộ sưu tập." },
+    { "type": "collection", "id": "collection", "label": "Bộ sưu tập", "info": "Nếu bộ sưu tập không có sản phẩm khả dụng, popup dùng Tất cả sản phẩm." },
+    { "type": "range", "id": "product_count", "label": "Số sản phẩm tối đa", "min": 1, "max": 10, "step": 1, "default": 6 },
+    { "type": "checkbox", "id": "show_image", "label": "Hiện ảnh", "default": true },
+    { "type": "checkbox", "id": "show_price", "label": "Hiện giá", "default": true },
+    { "type": "checkbox", "id": "show_rating", "label": "Hiện điểm sao", "default": false },
+    { "type": "header", "content": "Kích thước và vị trí" },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Vị trí",
+      "options": [
+        { "value": "left", "label": "Góc trái" },
+        { "value": "right", "label": "Góc phải" }
+      ],
+      "default": "right"
+    },
+    { "type": "range", "id": "bottom_offset", "label": "Khoảng cách đáy", "min": 0, "max": 180, "step": 2, "unit": "px", "default": 76 },
+    { "type": "range", "id": "panel_width", "label": "Chiều rộng", "min": 240, "max": 600, "step": 10, "unit": "px", "default": 360 },
+    { "type": "range", "id": "panel_height", "label": "Chiều cao tối đa", "min": 200, "max": 720, "step": 10, "unit": "px", "default": 420 },
+    { "type": "range", "id": "font_size", "label": "Cỡ chữ nội dung và nút", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "heading_size", "label": "Cỡ chữ tiêu đề", "min": 14, "max": 32, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "image_size", "label": "Kích thước ảnh", "min": 32, "max": 96, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "corner_radius", "label": "Độ bo góc khung", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 16 },
+    { "type": "header", "content": "Màu sắc" },
+    { "type": "color", "id": "accent_color", "label": "Nền nút và đầu khung", "default": "#164e46" },
+    { "type": "color", "id": "accent_text_color", "label": "Chữ nút và đầu khung", "default": "#ffffff" },
+    { "type": "color", "id": "background_color", "label": "Nền danh sách", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Chữ danh sách", "default": "#172b26" },
+    { "type": "color", "id": "border_color", "label": "Viền khung", "default": "#dbe6e1" },
+    { "type": "color", "id": "hover_color", "label": "Nền hàng khi chọn", "default": "#eef5f2" }
+  ]
 }
 {% endschema %}

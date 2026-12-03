@@ -1,10 +1,14 @@
+{% doc %}
+  Styles for the product popup app embed.
+{% enddoc %}
+{% style %}
 .epr-product-popup {
-  --epr-accent: #164e46;
+  --epr-popup-effective-offset: min(var(--epr-popup-offset, 76px), 25dvh);
   position: fixed;
   inset-inline: 16px;
-  inset-block-end: 76px;
+  inset-block-end: var(--epr-popup-effective-offset);
   z-index: 10001;
-  color: #172b26;
+  color: var(--epr-popup-text, #172b26);
   pointer-events: none;
 }
 
@@ -14,18 +18,30 @@
   align-items: center;
   gap: 8px;
   width: fit-content;
+  max-width: 100%;
   min-height: 48px;
-  margin-inline-start: auto;
+  margin-left: auto;
   padding: 8px 16px;
   border-radius: 999px;
-  background: var(--epr-accent);
-  color: #fff;
-  font-size: 14px;
+  background: var(--epr-popup-accent, #164e46);
+  color: var(--epr-popup-accent-text, #fff);
+  font-size: var(--epr-popup-font, 14px);
   font-weight: 700;
   line-height: 1.4;
+  overflow-wrap: anywhere;
   list-style: none;
   cursor: pointer;
   pointer-events: auto;
+}
+
+.epr-product-popup--left .epr-product-popup__toggle {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.epr-product-popup--left .epr-product-popup__panel {
+  left: 0;
+  right: auto;
 }
 
 .epr-product-popup__toggle::-webkit-details-marker,
@@ -42,16 +58,16 @@
 .epr-product-popup__panel {
   box-sizing: border-box;
   position: absolute;
-  inset-inline-end: 0;
+  right: 0;
   inset-block-end: calc(100% + 12px);
   display: flex;
   flex-direction: column;
-  width: min(360px, 100%);
-  max-height: min(420px, calc(100dvh - 152px));
+  width: min(var(--epr-popup-width, 360px), 100%);
+  max-height: min(var(--epr-popup-height, 420px), calc(100dvh - var(--epr-popup-effective-offset) - 76px));
   overflow: hidden;
-  border: 1px solid #dbe6e1;
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid var(--epr-popup-border, #dbe6e1);
+  border-radius: var(--epr-popup-radius, 16px);
+  background: var(--epr-popup-background, #fff);
   box-shadow: 0 12px 36px rgb(0 0 0 / 20%);
   pointer-events: auto;
 }
@@ -59,9 +75,10 @@
 .epr-product-popup__panel h2 {
   margin: 0;
   padding: 14px 16px;
-  background: var(--epr-accent);
-  color: #fff;
-  font-size: 16px;
+  background: var(--epr-popup-accent, #164e46);
+  color: var(--epr-popup-accent-text, #fff);
+  font-size: var(--epr-popup-heading, 16px);
+  overflow-wrap: anywhere;
   line-height: 1.4;
 }
 
@@ -71,6 +88,11 @@
   margin: 0;
   padding: 8px;
   list-style: none;
+}
+
+.epr-product-popup__empty {
+  padding: 8px;
+  font-size: var(--epr-popup-font, 14px);
 }
 
 .epr-product-popup__products a {
@@ -87,13 +109,13 @@
 
 .epr-product-popup__products a:hover,
 .epr-product-popup__products a:focus-visible {
-  background: #eef5f2;
+  background: var(--epr-popup-hover, #eef5f2);
 }
 
 .epr-product-popup__products img {
-  flex: 0 0 56px;
-  width: 56px;
-  height: 56px;
+  flex: 0 0 var(--epr-popup-image, 56px);
+  width: var(--epr-popup-image, 56px);
+  height: var(--epr-popup-image, 56px);
   border-radius: 8px;
   object-fit: cover;
 }
@@ -102,6 +124,7 @@
   display: grid;
   gap: 4px;
   min-width: 0;
-  font-size: 14px;
+  font-size: var(--epr-popup-font, 14px);
   overflow-wrap: anywhere;
 }
+{% endstyle %}

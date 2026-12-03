@@ -1,0 +1,52 @@
+{% assign video = block.settings.video %}
+{% assign linked_video = app.metafields.recommendations.advertising_video.value %}
+{% assign heading = block.settings.heading | strip %}
+
+{% if linked_video.playbackUrl != blank or video != blank %}
+  <div class="epr-advertising-video">
+    {% if heading != blank %}
+      <h2>{{ heading | escape }}</h2>
+    {% endif %}
+
+    {% if linked_video.kind == 'embed' and linked_video.playbackUrl != blank %}
+      <iframe
+        src="{{ linked_video.playbackUrl | escape }}"
+        title="{{ heading | default: 'Video quảng cáo' | escape }}"
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+        style="display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px;"
+      ></iframe>
+    {% elsif linked_video.kind == 'file' and linked_video.playbackUrl != blank %}
+      <video
+        src="{{ linked_video.playbackUrl | escape }}"
+        aria-label="{{ heading | default: 'Video quảng cáo' | escape }}"
+        controls
+        playsinline
+        preload="none"
+        style="display: block; width: 100%; height: auto; border-radius: 12px;"
+      ></video>
+    {% elsif video != blank %}
+      {{ video | video_tag:
+        image_size: '1200x',
+        controls: true,
+        playsinline: true,
+        preload: 'none',
+        style: 'display: block; width: 100%; height: auto; border-radius: 12px;'
+      }}
+    {% endif %}
+  </div>
+{% elsif request.design_mode %}
+  <p>Thêm link video trong tab Recommendations của app hoặc chọn video trong cài đặt khối.</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Video quảng cáo",
+  "target": "content",
+  "settings": [
+    { "type": "video", "id": "video", "label": "Video" },
+    { "type": "text", "id": "heading", "label": "Tiêu đề (tùy chọn)" }
+  ]
+}
+{% endschema %}

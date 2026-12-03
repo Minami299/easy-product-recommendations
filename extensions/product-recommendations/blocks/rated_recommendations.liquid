@@ -1,16 +1,29 @@
 {% if request.page_type == 'product' and product != blank %}
   {% assign candidates = collections.all.products %}
+  {% if block.settings.collection != blank %}
+    {% assign candidates = block.settings.collection.products %}
+  {% endif %}
+  {% if block.settings.selected_products != blank %}
+    {% assign candidates = block.settings.selected_products %}
+  {% endif %}
+  {% assign product_count = block.settings.product_count | default: 5 %}
+  {% assign image_size = block.settings.image_size | default: 44 %}
+  {% assign image_width = image_size | times: 2 %}
+  {% assign image_sizes = image_size | append: 'px' %}
+  {% assign show_price = block.settings.show_price | default: true, allow_false: true %}
+  {% assign show_rating = block.settings.show_rating | default: true, allow_false: true %}
   {% assign shown_ids = '|' %}
 
   {% capture cards %}
     {% comment %}
-      shortcut: Xếp hạng trong tối đa 50 sản phẩm đầu của bộ sưu tập All.
+      shortcut: Xếp hạng trong tối đa 50 sản phẩm đầu của bộ sưu tập.
       Dùng API có phân trang nếu cần xếp hạng trên toàn bộ danh mục lớn.
     {% endcomment %}
-    {% for slot in (1..5) %}
+    {% for slot in (1..product_count) %}
       {% assign best = nil %}
       {% assign best_priority = -1 %}
       {% assign best_rating = -2 %}
+      {% assign best_score = -2 %}
       {% for candidate in candidates %}
         {% assign candidate_key = candidate.id | prepend: '|' | append: '|' %}
         {% if candidate.id == product.id or shown_ids contains candidate_key %}
@@ -18,7 +31,7 @@
         {% endif %}
 
         {% assign priority = 0 %}
-        {% if product.type != blank and candidate.type == product.type %}
+        {% if block.settings.prioritize_same_type != false and product.type != blank and candidate.type == product.type %}
           {% assign priority = 1 %}
         {% endif %}
         {% if priority < best_priority %}
@@ -26,10 +39,15 @@
         {% endif %}
 
         {% assign rating = candidate.metafields.demo.avg_rating.value | default: -1 %}
-        {% if priority > best_priority or rating > best_rating %}
+        {% assign score = rating %}
+        {% if block.settings.sort_by_rating == false %}
+          {% assign score = 0 %}
+        {% endif %}
+        {% if priority > best_priority or score > best_score %}
           {% assign best = candidate %}
           {% assign best_priority = priority %}
           {% assign best_rating = rating %}
+          {% assign best_score = score %}
         {% endif %}
       {% endfor %}
 
@@ -40,17 +58,19 @@
       {% assign shown_ids = shown_ids | append: best.id | append: '|' %}
       <li>
         <a class="epr-rated-list__link" href="{{ best.url | escape }}">
-          {% if best.featured_image %}
-            {{ best.featured_image | image_url: width: 88 | image_tag: loading: 'lazy', widths: '44, 88', sizes: '44px', alt: '' }}
+          {% if block.settings.show_image != false and best.featured_image != blank %}
+            {{ best.featured_image | image_url: width: image_width | image_tag: loading: 'lazy', sizes: image_sizes, alt: '' }}
           {% endif %}
           <span>
             <strong>{{ best.title | escape }}</strong>
-            <span class="epr-rated-list__meta">
-              <span>{{ best.price | money }}</span>
-              {% if best_rating >= 0 %}
-                <span>★ {{ best_rating }} / 5</span>
-              {% endif %}
-            </span>
+            {% if show_price or show_rating and best_rating >= 0 %}
+              <span class="epr-rated-list__meta">
+                {% if show_price %}<span>{{ best.price | money }}</span>{% endif %}
+                {% if show_rating and best_rating >= 0 %}
+                  <span>★ {{ best_rating }} / 5</span>
+                {% endif %}
+              </span>
+            {% endif %}
           </span>
         </a>
       </li>
@@ -60,8 +80,23 @@
   {% assign cards = cards | strip %}
   {% if cards != blank %}
     {% render 'rated-recommendations-styles' %}
-    <section class="epr-rated-list" style="font-size: {{ block.settings.font_size | default: 16 | at_least: 12 }}px;">
-      <h2>Sản phẩm gợi ý</h2>
+    <section
+      class="epr-rated-list{% if block.settings.alignment == 'center' %} epr-rated-list--center{% elsif block.settings.alignment == 'end' %} epr-rated-list--end{% endif %}{% if block.settings.show_arrow == false %} epr-rated-list--no-arrow{% endif %}"
+      style="
+        font-size: {{ block.settings.font_size | default: 16 | at_least: 12 }}px;
+        --epr-rated-width: {{ block.settings.max_width | default: 420 }}px;
+        --epr-rated-heading: {{ block.settings.heading_scale | default: 125 | divided_by: 100.0 }}em;
+        --epr-rated-image: {{ image_sizes }};
+        --epr-rated-radius: {{ block.settings.corner_radius | default: 16 }}px;
+        --epr-rated-padding: {{ block.settings.row_padding | default: 8 }}px;
+        {% if block.settings.background_color != blank %}--epr-rated-background: {{ block.settings.background_color }};{% endif %}
+        {% if block.settings.text_color != blank %}--epr-rated-text: {{ block.settings.text_color }};{% endif %}
+        {% if block.settings.heading_color != blank %}--epr-rated-heading-color: {{ block.settings.heading_color }};{% endif %}
+        {% if block.settings.border_color != blank %}--epr-rated-border: {{ block.settings.border_color }};{% endif %}
+        {% if block.settings.hover_color != blank %}--epr-rated-hover: {{ block.settings.hover_color }};{% endif %}
+      "
+    >
+      <h2>{{ block.settings.heading | default: 'Sản phẩm gợi ý' | escape }}</h2>
       <ul role="list">
         {{ cards }}
       </ul>
@@ -79,16 +114,51 @@
   "target": "content",
   "enabled_on": { "templates": ["product"] },
   "settings": [
+    { "type": "header", "content": "Nội dung và sản phẩm" },
+    { "type": "text", "id": "heading", "label": "Tiêu đề", "default": "Sản phẩm gợi ý" },
+    { "type": "product_list", "id": "selected_products", "label": "Chọn sản phẩm", "limit": 20, "info": "Ưu tiên danh sách chọn tay. Để trống để dùng bộ sưu tập." },
+    { "type": "collection", "id": "collection", "label": "Bộ sưu tập", "info": "Để trống để dùng Tất cả sản phẩm." },
+    { "type": "range", "id": "product_count", "label": "Số sản phẩm tối đa", "min": 1, "max": 10, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "prioritize_same_type", "label": "Ưu tiên cùng loại", "default": true },
+    { "type": "checkbox", "id": "sort_by_rating", "label": "Xếp theo điểm sao trong từng nhóm", "default": true },
+    { "type": "checkbox", "id": "show_image", "label": "Hiện ảnh", "default": true },
+    { "type": "checkbox", "id": "show_price", "label": "Hiện giá", "default": true },
+    { "type": "checkbox", "id": "show_rating", "label": "Hiện điểm sao", "default": true },
+    { "type": "checkbox", "id": "show_arrow", "label": "Hiện mũi tên cuối hàng", "default": true },
+    { "type": "header", "content": "Kích thước và căn chỉnh" },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Căn khung danh sách",
+      "options": [
+        { "value": "start", "label": "Đầu dòng" },
+        { "value": "center", "label": "Chính giữa" },
+        { "value": "end", "label": "Cuối dòng" }
+      ],
+      "default": "start"
+    },
+    { "type": "range", "id": "max_width", "label": "Chiều rộng tối đa", "min": 240, "max": 640, "step": 10, "unit": "px", "default": 420 },
     {
       "type": "range",
       "id": "font_size",
       "label": "Cỡ chữ",
-      "min": -1,
+      "min": -10,
       "max": 24,
       "step": 1,
       "unit": "px",
-      "default": 16
-    }
+      "default": 16,
+      "info": "Chọn từ 12 đến 24 px để chỉnh cỡ chữ. Giá trị cũ dưới 12 hiển thị ở 12 px."
+    },
+    { "type": "range", "id": "heading_scale", "label": "Cỡ tiêu đề so với nội dung", "min": 100, "max": 160, "step": 5, "unit": "%", "default": 125 },
+    { "type": "range", "id": "image_size", "label": "Kích thước ảnh", "min": 32, "max": 96, "step": 4, "unit": "px", "default": 44 },
+    { "type": "range", "id": "corner_radius", "label": "Độ bo góc khung", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "row_padding", "label": "Khoảng đệm từng hàng", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 8 },
+    { "type": "header", "content": "Màu sắc" },
+    { "type": "color", "id": "background_color", "label": "Nền khung" },
+    { "type": "color", "id": "text_color", "label": "Chữ danh sách" },
+    { "type": "color", "id": "heading_color", "label": "Chữ tiêu đề" },
+    { "type": "color", "id": "border_color", "label": "Viền khung" },
+    { "type": "color", "id": "hover_color", "label": "Nền hàng khi chọn" }
   ]
 }
 {% endschema %}
