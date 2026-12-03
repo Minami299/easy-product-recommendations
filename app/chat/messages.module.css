@@ -1,0 +1,58 @@
+.threads {
+  display: grid;
+  gap: 8px;
+  max-height: 460px;
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.thread {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.thread:hover,
+.thread[aria-current="true"] {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.thread span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 160px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.message {
+  align-self: flex-start;
+  max-width: min(100%, 460px);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message[data-sender="shop"] {
+  align-self: flex-end;
+  background: color-mix(in srgb, #327e6b 16%, transparent);
+}

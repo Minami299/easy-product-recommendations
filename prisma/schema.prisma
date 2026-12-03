@@ -24,6 +24,31 @@ model ProductComment {
   @@index([shop, productId, id])
 }
 
+model ChatThread {
+  id            Int           @id @default(autoincrement())
+  shop          String
+  visitorKey    String
+  lastMessageAt DateTime      @default(now())
+  messages      ChatMessage[]
+
+  @@unique([shop, visitorKey])
+  @@index([shop, lastMessageAt, id])
+}
+
+model ChatMessage {
+  id        Int        @id @default(autoincrement())
+  threadId  Int
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender    String
+  clientId  String
+  body      String
+  createdAt DateTime   @default(now())
+
+  @@unique([threadId, sender, clientId])
+  @@index([threadId, id])
+  @@index([sender, createdAt])
+}
+
 model Session {
   id            String    @id
   shop          String

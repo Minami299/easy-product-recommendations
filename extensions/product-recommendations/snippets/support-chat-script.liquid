@@ -1,0 +1,129 @@
+{% doc %}
+  Sends and refreshes storefront chat messages over the Shopify app proxy.
+{% enddoc %}
+<script>
+  if (!customElements.get("epr-support-chat")) {
+    customElements.define("epr-support-chat", class extends HTMLElement {
+      connectedCallback() {
+        const details = this.querySelector("details");
+        const form = this.querySelector("form");
+        const log = this.querySelector('[role="log"]');
+        const status = this.querySelector('[role="status"]');
+        const field = form.elements.body;
+        const button = form.querySelector("button");
+        const endpoint = new URL(this.dataset.endpoint, location.origin);
+        if (endpoint.origin !== location.origin || !/^\/(a|apps|community|tools)\/[^/]+\/?$/.test(endpoint.pathname)) {
+          status.textContent = "Đường dẫn chat không hợp lệ.";
+          return;
+        }
+
+        const lifetime = new AbortController();
+        const { signal } = lifetime;
+        const visitorStorageKey = "epr-support-chat-visitor";
+        let visitorId;
+        let timer;
+        let reading = false;
+        let sending = false;
+        let pending;
+        let latestId = null;
+        button.disabled = false;
+
+        function getVisitorId() {
+          if (visitorId) return visitorId;
+          try { visitorId = localStorage.getItem(visitorStorageKey); } catch {}
+          if (!visitorId) {
+            visitorId = crypto.randomUUID();
+            try { localStorage.setItem(visitorStorageKey, visitorId); } catch {}
+          }
+          return visitorId;
+        }
+
+        async function request(payload) {
+          const response = await fetch(endpoint.pathname, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ visitorId: getVisitorId(), ...payload }),
+            signal,
+          });
+          const result = await response.json().catch(() => null);
+          if (!response.ok || !Array.isArray(result?.messages)) {
+            throw new Error(result?.error || "Chưa kết nối được chat. Hãy thử lại.");
+          }
+          return result.messages;
+        }
+
+        function showMessages(messages) {
+          const nextId = messages.at(-1)?.id ?? 0;
+          if (latestId !== null && nextId <= latestId) return;
+          latestId = nextId;
+          log.replaceChildren(...messages.map((message) => {
+            const row = document.createElement("div");
+            row.className = "epr-support-chat__bubble";
+            row.dataset.sender = message.sender;
+            const label = document.createElement("strong");
+            label.textContent = message.sender === "shop" ? "Cửa hàng" : "Bạn";
+            const content = document.createElement("div");
+            content.textContent = message.body;
+            row.append(label, content);
+            return row;
+          }));
+          if (!messages.length) log.textContent = "Gửi tin nhắn để bắt đầu trò chuyện.";
+          log.scrollTop = log.scrollHeight;
+        }
+
+        async function refresh() {
+          if (!details.open || document.hidden || reading || sending) return;
+          reading = true;
+          try {
+            showMessages(await request({ intent: "read" }));
+            if (!pending) status.textContent = "";
+          } catch (error) {
+            if (!signal.aborted && !sending && !pending) status.textContent = error.message;
+          } finally {
+            reading = false;
+          }
+        }
+
+        function updatePolling() {
+          clearInterval(timer);
+          if (!details.open || document.hidden) return;
+          refresh();
+          timer = setInterval(refresh, 5000);
+        }
+
+        details.addEventListener("toggle", updatePolling, { signal });
+        document.addEventListener("visibilitychange", updatePolling, { signal });
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const body = field.value.trim();
+          if (sending || !body) return;
+          if (pending?.body !== body) pending = { body, clientId: crypto.randomUUID() };
+          sending = true;
+          field.readOnly = button.disabled = true;
+          status.textContent = "Đang gửi…";
+          try {
+            showMessages(await request({ intent: "send", ...pending }));
+            pending = null;
+            form.reset();
+            status.textContent = "";
+          } catch (error) {
+            if (!signal.aborted) status.textContent = error.message;
+          } finally {
+            sending = false;
+            field.readOnly = button.disabled = false;
+          }
+        }, { signal });
+
+        this.stopChat = () => {
+          clearInterval(timer);
+          lifetime.abort();
+        };
+        updatePolling();
+      }
+
+      disconnectedCallback() {
+        this.stopChat?.();
+      }
+    });
+  }
+</script>

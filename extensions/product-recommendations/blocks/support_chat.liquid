@@ -1,0 +1,33 @@
+{% assign heading = block.settings.heading | default: 'Chat với cửa hàng' %}
+{% render 'support-chat-styles' %}
+
+<epr-support-chat data-endpoint="{{ block.settings.proxy_path | default: '/apps/easy-recommendations-chat' | escape }}">
+  <details>
+    <summary>{{ heading | escape }}</summary>
+    <section class="epr-support-chat__panel" aria-labelledby="epr-support-chat-{{ block.id }}">
+      <h2 id="epr-support-chat-{{ block.id }}">{{ heading | escape }}</h2>
+      <div class="epr-support-chat__log" role="log" aria-label="Lịch sử trò chuyện"></div>
+      <form class="epr-support-chat__form">
+        <p class="epr-support-chat__status" role="status"></p>
+        <label for="epr-support-chat-body-{{ block.id }}">Tin nhắn của bạn</label>
+        <div class="epr-support-chat__compose">
+          <textarea id="epr-support-chat-body-{{ block.id }}" name="body" rows="2" maxlength="500" required></textarea>
+          <button type="submit" disabled>Gửi</button>
+        </div>
+      </form>
+    </section>
+  </details>
+</epr-support-chat>
+
+{% render 'support-chat-script' %}
+
+{% schema %}
+{
+  "name": "Chat với cửa hàng",
+  "target": "body",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Nhãn nút và tiêu đề", "default": "Chat với cửa hàng" },
+    { "type": "text", "id": "proxy_path", "label": "Đường dẫn App Proxy", "default": "/apps/easy-recommendations-chat" }
+  ]
+}
+{% endschema %}
