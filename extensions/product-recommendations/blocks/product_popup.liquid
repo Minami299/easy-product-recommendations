@@ -70,40 +70,192 @@
   "name": "Popup sản phẩm",
   "target": "body",
   "settings": [
-    { "type": "header", "content": "Nội dung và sản phẩm" },
-    { "type": "text", "id": "heading", "label": "Tiêu đề", "default": "Sản phẩm gợi ý" },
-    { "type": "text", "id": "toggle_label", "label": "Nhãn nút mở", "default": "Gợi ý sản phẩm" },
-    { "type": "product_list", "id": "selected_products", "label": "Chọn sản phẩm", "limit": 20, "info": "Ưu tiên sản phẩm chọn tay. Nếu không có sản phẩm khả dụng, popup dùng bộ sưu tập." },
-    { "type": "collection", "id": "collection", "label": "Bộ sưu tập", "info": "Nếu bộ sưu tập không có sản phẩm khả dụng, popup dùng Tất cả sản phẩm." },
-    { "type": "range", "id": "product_count", "label": "Số sản phẩm tối đa", "min": 1, "max": 10, "step": 1, "default": 6 },
-    { "type": "checkbox", "id": "show_image", "label": "Hiện ảnh", "default": true },
-    { "type": "checkbox", "id": "show_price", "label": "Hiện giá", "default": true },
-    { "type": "checkbox", "id": "show_rating", "label": "Hiện điểm sao", "default": false },
-    { "type": "header", "content": "Kích thước và vị trí" },
+    {
+      "type": "header",
+      "content": "Nội dung và sản phẩm"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Tiêu đề",
+      "default": "Sản phẩm gợi ý"
+    },
+    {
+      "type": "text",
+      "id": "toggle_label",
+      "label": "Nhãn nút mở",
+      "default": "Gợi ý sản phẩm"
+    },
+    {
+      "type": "product_list",
+      "id": "selected_products",
+      "label": "Chọn sản phẩm",
+      "limit": 20,
+      "info": "Ưu tiên sản phẩm chọn tay. Nếu không có sản phẩm khả dụng, popup dùng bộ sưu tập."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Bộ sưu tập",
+      "info": "Nếu bộ sưu tập không có sản phẩm khả dụng, popup dùng Tất cả sản phẩm."
+    },
+    {
+      "type": "range",
+      "id": "product_count",
+      "label": "Số sản phẩm tối đa",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Hiện ảnh",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Hiện giá",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Hiện điểm sao",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Kích thước và vị trí"
+    },
     {
       "type": "select",
       "id": "position",
       "label": "Vị trí",
       "options": [
-        { "value": "left", "label": "Góc trái" },
-        { "value": "right", "label": "Góc phải" }
+        {
+          "value": "left",
+          "label": "Góc trái"
+        },
+        {
+          "value": "right",
+          "label": "Góc phải"
+        }
       ],
       "default": "right"
     },
-    { "type": "range", "id": "bottom_offset", "label": "Khoảng cách đáy", "min": 0, "max": 180, "step": 2, "unit": "px", "default": 76 },
-    { "type": "range", "id": "panel_width", "label": "Chiều rộng", "min": 240, "max": 600, "step": 10, "unit": "px", "default": 360 },
-    { "type": "range", "id": "panel_height", "label": "Chiều cao tối đa", "min": 200, "max": 720, "step": 10, "unit": "px", "default": 420 },
-    { "type": "range", "id": "font_size", "label": "Cỡ chữ nội dung và nút", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
-    { "type": "range", "id": "heading_size", "label": "Cỡ chữ tiêu đề", "min": 14, "max": 32, "step": 1, "unit": "px", "default": 16 },
-    { "type": "range", "id": "image_size", "label": "Kích thước ảnh", "min": 32, "max": 96, "step": 4, "unit": "px", "default": 56 },
-    { "type": "range", "id": "corner_radius", "label": "Độ bo góc khung", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 16 },
-    { "type": "header", "content": "Màu sắc" },
-    { "type": "color", "id": "accent_color", "label": "Nền nút và đầu khung", "default": "#164e46" },
-    { "type": "color", "id": "accent_text_color", "label": "Chữ nút và đầu khung", "default": "#ffffff" },
-    { "type": "color", "id": "background_color", "label": "Nền danh sách", "default": "#ffffff" },
-    { "type": "color", "id": "text_color", "label": "Chữ danh sách", "default": "#172b26" },
-    { "type": "color", "id": "border_color", "label": "Viền khung", "default": "#dbe6e1" },
-    { "type": "color", "id": "hover_color", "label": "Nền hàng khi chọn", "default": "#eef5f2" }
+    {
+      "type": "range",
+      "id": "bottom_offset",
+      "label": "Khoảng cách đáy",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "panel_width",
+      "label": "Chiều rộng",
+      "min": 240,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "panel_height",
+      "label": "Chiều cao tối đa",
+      "min": 200,
+      "max": 720,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Cỡ chữ nội dung và nút",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Cỡ chữ tiêu đề",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "image_size",
+      "label": "Kích thước ảnh",
+      "min": 32,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Độ bo góc khung",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Màu sắc"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Nền nút và đầu khung",
+      "default": "#164e46"
+    },
+    {
+      "type": "color",
+      "id": "accent_text_color",
+      "label": "Chữ nút và đầu khung",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Nền danh sách",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Chữ danh sách",
+      "default": "#172b26"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Viền khung",
+      "default": "#dbe6e1"
+    },
+    {
+      "type": "color",
+      "id": "hover_color",
+      "label": "Nền hàng khi chọn",
+      "default": "#eef5f2"
+    }
   ]
 }
 {% endschema %}
