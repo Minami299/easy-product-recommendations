@@ -1,0 +1,38 @@
+{% assign products = collections.all.products %}
+{% if products != blank %}
+  <details class="epr-product-popup">
+    <summary class="epr-product-popup__toggle">
+      <span class="epr-product-popup__bubble" aria-hidden="true">💬</span>
+      <span class="epr-product-popup__collapse" aria-hidden="true">×</span>
+      Gợi ý sản phẩm
+    </summary>
+
+    <section class="epr-product-popup__panel" aria-labelledby="epr-popup-title-{{ block.id }}">
+      <h2 id="epr-popup-title-{{ block.id }}">Sản phẩm gợi ý</h2>
+      <ul class="epr-product-popup__products" role="list">
+        {% for item in products limit: 6 %}
+          <li>
+            <a href="{{ item.url | escape }}">
+              {% if item.featured_image %}
+                {{ item.featured_image | image_url: width: 112 | image_tag: loading: 'lazy', widths: '56, 112', sizes: '56px', alt: '' }}
+              {% endif %}
+              <span class="epr-product-popup__item">
+                <strong>{{ item.title | escape }}</strong>
+                <span>{{ item.price | money }}</span>
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </details>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Popup 5 sản phẩm",
+  "target": "body",
+  "stylesheet": "product-popup.css",
+  "settings": []
+}
+{% endschema %}

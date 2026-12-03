@@ -13,6 +13,17 @@ datasource db {
   url      = "file:dev.sqlite"
 }
 
+model ProductComment {
+  id        Int      @id @default(autoincrement())
+  shop      String
+  productId String
+  name      String
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([shop, productId, id])
+}
+
 model Session {
   id            String    @id
   shop          String

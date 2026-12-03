@@ -1,0 +1,98 @@
+{% doc %}
+  Styles for the product recommendations app block.
+{% enddoc %}
+{% style %}
+.epr-rated-list {
+  box-sizing: border-box;
+  max-inline-size: 420px;
+  margin-block: 20px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.epr-rated-list h2 {
+  margin: 0 8px 8px;
+  font-size: 1.25em;
+  font-weight: 650;
+}
+
+section.epr-rated-list > ul[role="list"] {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+section.epr-rated-list > ul[role="list"] > li {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+section.epr-rated-list a.epr-rated-list__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  padding: 8px;
+  border-radius: 10px;
+  color: inherit;
+  font-size: inherit;
+  text-decoration: none;
+}
+
+.epr-rated-list__link:hover,
+.epr-rated-list__link:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.epr-rated-list__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.epr-rated-list__link::after {
+  content: "";
+  flex: 0 0 6px;
+  block-size: 6px;
+  margin-inline-start: auto;
+  border-block-start: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.epr-rated-list__link:dir(rtl)::after {
+  transform: rotate(-45deg);
+}
+
+.epr-rated-list__link > span {
+  min-inline-size: 0;
+}
+
+section.epr-rated-list a.epr-rated-list__link img {
+  flex: 0 0 44px;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  object-fit: cover;
+}
+
+.epr-rated-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-block-start: 2px;
+  font-size: max(12px, 0.875em);
+}
+
+.epr-rated-list__meta span + span {
+  color: color-mix(in srgb, currentColor 78%, transparent);
+}
+{% endstyle %}

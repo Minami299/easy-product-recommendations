@@ -1,14 +1,15 @@
-{% if request.page_type == 'product' and product.type != blank %}
-  {% assign candidates = collections.all.products | where: 'type', product.type %}
+{% if request.page_type == 'product' and product != blank %}
+  {% assign candidates = collections.all.products %}
   {% assign shown_ids = '|' %}
 
   {% capture cards %}
     {% comment %}
-      shortcut: Duyệt tối đa 50 sản phẩm từ bộ sưu tập All. Với danh mục
-      lớn hơn, lọc theo loại và phân trang qua API trước khi xếp hạng.
+      shortcut: Xếp hạng trong tối đa 50 sản phẩm đầu của bộ sưu tập All.
+      Dùng API có phân trang nếu cần xếp hạng trên toàn bộ danh mục lớn.
     {% endcomment %}
-    {% for slot in (1..4) %}
+    {% for slot in (1..5) %}
       {% assign best = nil %}
+      {% assign best_priority = -1 %}
       {% assign best_rating = -2 %}
       {% for candidate in candidates %}
         {% assign candidate_key = candidate.id | prepend: '|' | append: '|' %}
@@ -16,9 +17,18 @@
           {% continue %}
         {% endif %}
 
+        {% assign priority = 0 %}
+        {% if product.type != blank and candidate.type == product.type %}
+          {% assign priority = 1 %}
+        {% endif %}
+        {% if priority < best_priority %}
+          {% continue %}
+        {% endif %}
+
         {% assign rating = candidate.metafields.demo.avg_rating.value | default: -1 %}
-        {% if rating > best_rating %}
+        {% if priority > best_priority or rating > best_rating %}
           {% assign best = candidate %}
+          {% assign best_priority = priority %}
           {% assign best_rating = rating %}
         {% endif %}
       {% endfor %}
@@ -29,33 +39,38 @@
 
       {% assign shown_ids = shown_ids | append: best.id | append: '|' %}
       <li>
-        <a href="{{ best.url | escape }}">
+        <a class="epr-rated-list__link" href="{{ best.url | escape }}">
           {% if best.featured_image %}
-            {{ best.featured_image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '180, 360' }}
+            {{ best.featured_image | image_url: width: 88 | image_tag: loading: 'lazy', widths: '44, 88', sizes: '44px', alt: '' }}
           {% endif %}
-          <span>{{ best.title | escape }}</span>
+          <span>
+            <strong>{{ best.title | escape }}</strong>
+            <span class="epr-rated-list__meta">
+              <span>{{ best.price | money }}</span>
+              {% if best_rating >= 0 %}
+                <span>★ {{ best_rating }} / 5</span>
+              {% endif %}
+            </span>
+          </span>
         </a>
-        <div>{{ best.price | money }}</div>
-        {% if best_rating >= 0 %}
-          <div>★ {{ best_rating }} / 5</div>
-        {% endif %}
       </li>
     {% endfor %}
   {% endcapture %}
 
   {% assign cards = cards | strip %}
   {% if cards != blank %}
-    <section>
+    {% render 'rated-recommendations-styles' %}
+    <section class="epr-rated-list" style="font-size: {{ block.settings.font_size | default: 16 | at_least: 12 }}px;">
       <h2>Sản phẩm gợi ý</h2>
-      <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 16px; list-style: none; padding: 0;">
+      <ul role="list">
         {{ cards }}
       </ul>
     </section>
   {% elsif request.design_mode %}
-    <p>Chưa có sản phẩm khác cùng loại.</p>
+    <p>Chưa có sản phẩm khác để gợi ý.</p>
   {% endif %}
 {% elsif request.design_mode %}
-  <p>Chọn trang sản phẩm và điền Loại sản phẩm để xem gợi ý.</p>
+  <p>Chọn một trang sản phẩm để xem gợi ý.</p>
 {% endif %}
 
 {% schema %}
@@ -63,6 +78,17 @@
   "name": "Sản phẩm gợi ý",
   "target": "content",
   "enabled_on": { "templates": ["product"] },
-  "settings": []
+  "settings": [
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Cỡ chữ",
+      "min": -1,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    }
+  ]
 }
 {% endschema %}
