@@ -18,6 +18,7 @@ export default function App() {
       <s-app-nav>
         <s-link href="/app">Home</s-link>
         <s-link href="/app/recommendations">Recommendations</s-link>
+        <s-link href="/app/discounts">Giảm giá</s-link>
         <s-link href="/app/pricing">Pricing</s-link>
         <s-link href="/app/messages">Tin nhắn</s-link>
       </s-app-nav>
