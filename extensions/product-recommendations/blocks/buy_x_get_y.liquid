@@ -1,5 +1,6 @@
 {% if product != blank and product.available and product.requires_selling_plan == false %}
   <script src="{{ 'buy-x-get-y-cart.js' | asset_url }}" defer></script>
+  <script src="{{ 'buy-x-get-y-reward.js' | asset_url }}" defer></script>
   {% assign available_variants = product.variants | where: 'available', true | map: 'id' %}
   <epr-buy-x-get-y
     data-product-id="{{ product.id }}"
@@ -18,8 +19,15 @@
     </section>
     <template data-row-template>
       <li class="epr-bxgy__item">
-        <strong data-offer-label></strong>
-        <button class="epr-bxgy__button" type="button" data-details aria-haspopup="dialog">View detail</button>
+        <div>
+          <strong data-offer-label></strong>
+          <p data-price hidden><strong></strong> <del></del></p>
+        </div>
+        <div class="epr-bxgy__actions">
+          <button class="epr-bxgy__button" type="button" data-details aria-haspopup="dialog">View detail</button>
+          <button class="epr-bxgy__button epr-bxgy__button--primary" type="button" data-add-reward hidden>Add to cart</button>
+        </div>
+        <p class="epr-bxgy__action-error" data-reward-error role="alert" hidden></p>
       </li>
     </template>
     <dialog class="epr-bxgy__dialog" aria-labelledby="epr-bxgy-title-{{ block.id }}">
@@ -41,6 +49,8 @@
         </div>
         <p data-offer></p>
         <p data-code hidden>Nhập mã <strong></strong> khi thanh toán.</p>
+        <button class="epr-bxgy__button epr-bxgy__button--primary" type="button" data-add-reward hidden>Add to cart</button>
+        <p class="epr-bxgy__action-error" data-reward-error role="alert" hidden></p>
       </div>
     </template>
   </epr-buy-x-get-y>

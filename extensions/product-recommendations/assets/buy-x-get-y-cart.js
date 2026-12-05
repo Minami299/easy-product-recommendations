@@ -1,6 +1,5 @@
 (() => {
-  if (window.eprBuyXGetYCartLoaded) return;
-  window.eprBuyXGetYCartLoaded = true;
+  if (window.eprBuyXGetYCart) return;
   const root = window.Shopify.routes.root;
   const cartPath = `${root}cart`;
   const giftProperty = "_epr_bxgy_gift";
@@ -106,6 +105,8 @@
       }
     }
   }
+
+  window.eprBuyXGetYCart = { cartPath, request, queue, meetsPurchaseTerms, readCodes, removeOfferCode };
 
   document.addEventListener("submit", (event) => {
     const form = event.target;

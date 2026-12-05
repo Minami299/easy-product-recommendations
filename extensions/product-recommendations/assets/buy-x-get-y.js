@@ -40,7 +40,11 @@ if (!customElements.get("epr-buy-x-get-y")) {
 
           const row = this.querySelector("[data-row-template]").content.cloneNode(true);
           const label = offer.code || `Ưu đãi tự động · ${product.title}`;
-          row.querySelector("[data-offer-label]").textContent = label;
+          row.querySelector("[data-offer-label]").textContent = offer.percentage === 1 ? label : product.title;
+          if (offer.percentage !== 1) {
+            renderOfferPrice(row, offer, variant, this.dataset.currency);
+            enableRewardButton(row, offer, product.title, variant.id);
+          }
           const button = row.querySelector("[data-details]");
           button.setAttribute("aria-label", `View detail – ${label}`);
           button.addEventListener("click", () => {
@@ -85,6 +89,7 @@ if (!customElements.get("epr-buy-x-get-y")) {
       variantLabel.textContent = variant.title;
 
       renderOfferPrice(card, offer, variant, this.dataset.currency);
+      if (offer.percentage !== 1) enableRewardButton(card, offer, product.title, variant.id);
 
       if (offer.code) {
         const code = card.querySelector("[data-code]");
@@ -94,6 +99,20 @@ if (!customElements.get("epr-buy-x-get-y")) {
       return card;
     }
   });
+}
+
+function enableRewardButton(container, offer, name, variantId) {
+  const button = container.querySelector("[data-add-reward]");
+  const status = container.querySelector("[data-reward-error]");
+  if (offer.getQuantity > 1) button.textContent = `Add ${offer.getQuantity} to cart`;
+  button.setAttribute("aria-label", `${button.textContent} – ${name}`);
+  button.addEventListener("click", () => {
+    button.dispatchEvent(new CustomEvent("epr:buy-x-get-y:add-reward", {
+      bubbles: true,
+      detail: { offer, variantId: String(variantId), status },
+    }));
+  });
+  button.hidden = false;
 }
 
 function renderOfferPrice(container, offer, variant, currency) {
