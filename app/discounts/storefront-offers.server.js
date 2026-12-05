@@ -67,6 +67,7 @@ export async function loadStorefrontOffers(admin, shop, productId) {
       if (!source || Date.parse(startsAt) > now || (endsAt && Date.parse(endsAt) <= now)) return [];
       return Array.from(rewards.values(), (reward) => ({
         id, ...terms, reward, sourceVariantIds: source.variantIds,
+        purchases: Array.from(purchases.values(), ({ id, variantIds }) => ({ id, variantIds })),
       }));
     });
   } catch (error) {

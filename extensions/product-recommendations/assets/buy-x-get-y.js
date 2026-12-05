@@ -1,8 +1,12 @@
 if (!customElements.get("epr-buy-x-get-y")) {
   customElements.define("epr-buy-x-get-y", class extends HTMLElement {
-    async connectedCallback() {
+    connectedCallback() {
       if (this.initialized) return;
       this.initialized = true;
+      this.offersReady = this.loadOffers();
+    }
+
+    async loadOffers() {
       const preview = this.querySelector("[data-preview]");
       const { proxyPath, productId, sourceVariants } = this.dataset;
       const dialog = this.querySelector("dialog");
@@ -43,12 +47,13 @@ if (!customElements.get("epr-buy-x-get-y")) {
             dialog.querySelector("[data-dialog-content]").replaceChildren(this.makeDetails(offer, product, variant, url));
             dialog.showModal();
           });
-          return row;
+          return { row, offer, variantId: String(variant.id) };
         }));
 
         const visible = cards.filter(Boolean);
+        this.giftOffers = visible.filter(({ offer }) => offer.percentage === 1);
         if (!visible.length) return;
-        this.querySelector("ul").replaceChildren(...visible);
+        this.querySelector("ul").replaceChildren(...visible.map(({ row }) => row));
         this.querySelector("section").hidden = false;
         if (preview) preview.hidden = true;
       } catch {

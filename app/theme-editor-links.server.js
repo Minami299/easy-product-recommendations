@@ -26,6 +26,7 @@ const appBlocks = [
 ];
 
 const appEmbeds = [
+  { handle: "buy_x_get_y_cart", label: "Bật tự động thêm quà Buy X Get Y" },
   { handle: "product_popup", label: "Bật Popup sản phẩm" },
   { handle: "support_chat", label: "Bật Chat với cửa hàng" },
   { handle: "back_to_top", label: "Bật Về đầu trang" },

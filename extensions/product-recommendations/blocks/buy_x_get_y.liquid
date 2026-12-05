@@ -1,4 +1,5 @@
 {% if product != blank and product.available and product.requires_selling_plan == false %}
+  <script src="{{ 'buy-x-get-y-cart.js' | asset_url }}" defer></script>
   {% assign available_variants = product.variants | where: 'available', true | map: 'id' %}
   <epr-buy-x-get-y
     data-product-id="{{ product.id }}"
@@ -13,6 +14,7 @@
     <section class="epr-bxgy" aria-label="Ưu đãi mua kèm" hidden>
       <h2>Ưu đãi mua kèm</h2>
       <ul class="epr-bxgy__items" role="list"></ul>
+      <p data-gift-error role="alert" hidden></p>
     </section>
     <template data-row-template>
       <li class="epr-bxgy__item">
