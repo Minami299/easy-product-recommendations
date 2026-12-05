@@ -106,7 +106,29 @@
     }
   }
 
-  window.eprBuyXGetYCart = { cartPath, request, queue, meetsPurchaseTerms, readCodes, removeOfferCode };
+  async function showCart(trigger, status) {
+    const drawer = document.querySelector("cart-drawer");
+    try {
+      const sections = drawer?.getSectionsToRender?.().map(({ id }) => id);
+      if (sections?.length && drawer.renderContents) {
+        const cart = await request("cart/update.js", { sections, sections_url: location.pathname });
+        if (sections.every((id) => cart.sections?.[id])) {
+          const dialog = trigger?.closest("dialog");
+          if (dialog?.open) dialog.close();
+          drawer.setActiveElement?.(dialog ? document.activeElement : trigger);
+          drawer.renderContents(cart);
+          drawer.classList.remove("is-empty");
+          return;
+        }
+      }
+    } catch {
+      // The cart was already updated even if the theme cannot display its drawer.
+    }
+    status.textContent = "Đã thêm vào giỏ hàng.";
+    status.hidden = false;
+  }
+
+  window.eprBuyXGetYCart = { request, queue, meetsPurchaseTerms, readCodes, removeOfferCode, showCart };
 
   document.addEventListener("submit", (event) => {
     const form = event.target;
@@ -150,7 +172,7 @@
       }
       const parent = await request("cart/add.js", data);
       await addGift(block, parent.key);
-      location.assign(cartPath);
+      await showCart(submitter, status);
     }).catch(() => {
       status.textContent = "Chưa xác nhận được cập nhật. Hãy kiểm tra giỏ hàng trước khi thử lại.";
       status.hidden = false;

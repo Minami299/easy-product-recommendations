@@ -2,8 +2,8 @@
   const rewardProperty = "_epr_bxgy_reward";
   const busyRewards = new Set();
 
-  async function addDiscountedReward(offer, variantId, status, cartApi) {
-    const { cartPath, request, meetsPurchaseTerms, readCodes, removeOfferCode } = cartApi;
+  async function addDiscountedReward(offer, variantId, button, status, cartApi) {
+    const { request, meetsPurchaseTerms, readCodes, removeOfferCode, showCart } = cartApi;
     const cart = await request("cart.js");
     if (!meetsPurchaseTerms(offer, cart)) {
       status.textContent = "Hãy thêm sản phẩm chính vào giỏ để đáp ứng điều kiện của ưu đãi.";
@@ -52,7 +52,7 @@
     const codeApplied = !offer.code || (await readCodes(updated).catch(() => null))
       ?.some((entry) => entry.applicable && matchesCode(entry));
     if (quantity === offer.getQuantity && final < regular && regular - final >= minimumSaving && codeApplied) {
-      location.assign(cartPath);
+      await showCart(button, status);
       return;
     }
 
@@ -73,7 +73,7 @@
     busyRewards.add(key);
     button.disabled = true;
     status.hidden = true;
-    cartApi.queue(() => addDiscountedReward(offer, variantId, status, cartApi)).catch(() => {
+    cartApi.queue(() => addDiscountedReward(offer, variantId, button, status, cartApi)).catch(() => {
       status.textContent = "Chưa xác nhận được cập nhật. Hãy kiểm tra giỏ hàng trước khi thử lại.";
       status.hidden = false;
     }).finally(() => {
