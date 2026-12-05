@@ -1,5 +1,11 @@
 const appBlocks = [
   {
+    handle: "buy_x_get_y",
+    label: "Thêm Ưu đãi Buy X Get Y vào trang sản phẩm",
+    template: "product",
+    target: "mainSection",
+  },
+  {
     handle: "rated_recommendations",
     label: "Thêm Sản phẩm gợi ý vào trang sản phẩm",
     template: "product",
